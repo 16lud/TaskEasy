@@ -1,1 +1,2 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globais aplicados à página inteira. */
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7f8fc}button,input,select,textarea{font-family:inherit}button{font-size:inherit}

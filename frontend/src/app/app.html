@@ -1,136 +1,85 @@
-
+<!-- Estrutura geral que organiza a barra lateral e o conteúdo principal. -->
 <div class="layout">
-
+  <!-- Barra lateral com identificação e atalhos de navegação. -->
   <aside class="sidebar">
-    <div class="logo">
-      <span class="logo-icon">✓</span>
-      <span>TaskEasy</span>
-    </div>
-
+    <div class="logo"><span class="logo-icon">✓</span><span>TaskEasy</span></div>
     <p class="menu-title">MENU PRINCIPAL</p>
-
-    <nav>
-      <a class="menu-item active">Home</a>
-      <a class="menu-item">Minhas tarefas</a>
-      <a class="menu-item">Concluídas</a>
+    <nav aria-label="Menu principal">
+      <a class="menu-item active" href="#dashboard">▦ Dashboard</a>
+      <a class="menu-item" href="#tarefas">☷ Minhas tarefas</a>
+      <a class="menu-item" href="#tarefas" (click)="statusFilter = 'Concluídas'">✓ Concluídas</a>
     </nav>
-
     <p class="menu-title categories-title">CATEGORIAS</p>
-
-    <div class="category">
-      <span class="dot study"></span> Estudos
-    </div>
-    <div class="category">
-      <span class="dot work"></span> Trabalho
-    </div>
-    <div class="category">
-      <span class="dot personal"></span> Pessoal
-    </div>
-
-    <div class="sidebar-footer">
-      <div class="avatar">L</div>
-      <div>
-        <strong>Meu perfil</strong>
-        <small>Bem-vindo(a)!</small>
-      </div>
-    </div>
+    <button class="category" (click)="categoryFilter = 'Estudos'"><span class="dot study"></span> Estudos</button>
+    <button class="category" (click)="categoryFilter = 'Trabalho'"><span class="dot work"></span> Trabalho</button>
+    <button class="category" (click)="categoryFilter = 'Pessoal'"><span class="dot personal"></span> Pessoal</button>
+    <button class="clear-sidebar" (click)="clearFilters()">Mostrar todas as tarefas</button>
+    <div class="sidebar-footer"><div class="avatar">T</div><div><strong>Meu perfil</strong><small>Organize sua rotina</small></div></div>
   </aside>
 
-  <main class="main-content">
-
-    <header class="topbar">
-      <div>
-        <span class="breadcrumb">Area Pessoal </span>
-      </div>
-      <span class="today">Organize seu dia </span>
-    </header>
+  <!-- Conteúdo principal do Dashboard. -->
+  <main class="main-content" id="dashboard">
+    <header class="topbar"><span class="breadcrumb">Workspace / Dashboard</span><span class="today">Organize seu dia ✨</span></header>
 
     <section class="welcome">
-      <div>
-        <h1>𝕆𝕝𝕒́, 𝕤𝕖𝕛𝕒 𝕓𝕖𝕞-𝕧𝕚𝕟𝕕𝕠(𝕒)! </h1>
-        <p>Vamos organizar suas tarefas de hoje?</p>
-      </div>
-
-      <button class="add-button">+ Nova tarefa</button>
+      <div><h1>Olá, seja bem-vinda! 👋</h1><p>Vamos organizar suas tarefas de hoje?</p></div>
+      <button class="add-button" (click)="openNewTask()">+ Nova tarefa</button>
     </section>
 
-    <section class="stats">
-
-      <div class="stat-card">
-        <span class="stat-icon blue">☷</span>
-        <p>Total de tarefas</p>
-        <h2>12</h2>
-        <small>Suas tarefas cadastradas</small>
-      </div>
-
-      <div class="stat-card">
-        <span class="stat-icon orange">◷</span>
-        <p>Pendentes</p>
-        <h2>08</h2>
-        <small>Precisam da sua atenção</small>
-      </div>
-
-      <div class="stat-card">
-        <span class="stat-icon green">✓</span>
-        <p>Concluídas</p>
-        <h2>04</h2>
-        <small>Tarefas finalizadas</small>
-      </div>
-
+    <!-- Indicadores calculados a partir das tarefas salvas no banco. -->
+    <section class="stats" aria-label="Resumo das tarefas">
+      <article class="stat-card"><span class="stat-icon blue">☷</span><p>Total de tarefas</p><h2>{{ totalTasks }}</h2><small>Suas tarefas cadastradas</small></article>
+      <article class="stat-card"><span class="stat-icon orange">◷</span><p>Pendentes</p><h2>{{ pendingTasks }}</h2><small>Precisam da sua atenção</small></article>
+      <article class="stat-card"><span class="stat-icon green">✓</span><p>Concluídas</p><h2>{{ completedTasks }}</h2><small>Tarefas finalizadas</small></article>
     </section>
 
-    <section class="motivation">
-      <div>
-        <span>Mensagem Motivacional</span>
-        <h3>𝕆 𝕤𝕦𝕔𝕖𝕤𝕤𝕠 𝕖́ 𝕒 𝕤𝕠𝕞𝕒 𝕕𝕖 𝕡𝕖𝕢𝕦𝕖𝕟𝕠𝕤 𝕖𝕤𝕗𝕠𝕣𝕔̧𝕠𝕤.</h3>
-        <p>Continue avançando no seu ritmo!</p>
-      </div>
-      <span class="star"></span>
-    </section>
+    <!-- Frase carregada pelo backend a partir da API Advice Slip. -->
+    <section class="motivation"><div><span>✦ MENSAGEM DO DIA</span><h3>{{ motivation }}</h3><p>Continue avançando no seu ritmo!</p></div><span class="star">✦</span></section>
 
-    <section class="tasks-section">
-      <div class="section-header">
-        <div>
-          <h2>𝕄𝕚𝕟𝕙𝕒𝕤 𝕥𝕒𝕣𝕖𝕗𝕒𝕤</h2>
-          <p>Acompanhe suas atividades</p>
-        </div>
-        <a>Ver todas →</a>
+    <!-- Área de pesquisa e listagem de tarefas. -->
+    <section class="tasks-section" id="tarefas">
+      <div class="section-header"><div><h2>Minhas tarefas</h2><p>Acompanhe suas atividades</p></div><span class="task-count">{{ filteredTasks.length }} tarefa(s)</span></div>
+
+      <div class="filters">
+        <input type="search" placeholder="Pesquisar tarefa..." aria-label="Pesquisar tarefa" [(ngModel)]="searchText">
+        <select aria-label="Filtrar por situação" [(ngModel)]="statusFilter"><option>Todas</option><option>Pendentes</option><option>Concluídas</option></select>
+        <select aria-label="Filtrar por categoria" [(ngModel)]="categoryFilter"><option>Todas</option><option>Estudos</option><option>Trabalho</option><option>Pessoal</option></select>
+        <select aria-label="Filtrar por prioridade" [(ngModel)]="priorityFilter"><option>Todas</option><option>Alta</option><option>Média</option><option>Baixa</option></select>
+        <button class="clear-button" (click)="clearFilters()">Limpar</button>
       </div>
 
-      <div class="task-list">
+      <p class="notice error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <p class="notice success" *ngIf="successMessage">{{ successMessage }}</p>
+      <p class="loading" *ngIf="loading">Carregando tarefas...</p>
 
-        <article class="task-card">
-          <div class="task-check"></div>
-          <div class="task-info">
-            <h3>Estudar programação</h3>
-            <p>Revisar os conteúdos de Angular</p>
-            <span class="tag study-tag">Estudos</span>
+      <div class="task-list" *ngIf="!loading">
+        <article class="task-card" *ngFor="let task of filteredTasks">
+          <button class="task-check" [class.checked]="task.completed" (click)="toggleTask(task)" [attr.aria-label]="task.completed ? 'Marcar como pendente' : 'Marcar como concluída'">{{ task.completed ? '✓' : '' }}</button>
+          <div class="task-info" [class.completed]="task.completed">
+            <h3>{{ task.title }}</h3>
+            <p>{{ task.description || 'Sem descrição' }}</p>
+            <div class="task-meta"><span class="tag" [ngClass]="{'study-tag': task.category === 'Estudos', 'work-tag': task.category === 'Trabalho', 'personal-tag': task.category === 'Pessoal'}">{{ task.category }}</span><span class="due-date">Prazo: {{ formatDate(task.dueDate) }}</span></div>
           </div>
-          <span class="priority high">Alta</span>
+          <span class="priority" [ngClass]="{'high': task.priority === 'Alta', 'medium': task.priority === 'Média', 'low': task.priority === 'Baixa'}">{{ task.priority }}</span>
+          <div class="task-actions"><button (click)="editTask(task)" aria-label="Editar tarefa" title="Editar">✎</button><button (click)="deleteTask(task)" aria-label="Excluir tarefa" title="Excluir">×</button></div>
         </article>
-
-        <article class="task-card">
-          <div class="task-check"></div>
-          <div class="task-info">
-            <h3>Organizar trabalhos</h3>
-            <p>Separar as atividades da semana</p>
-            <span class="tag personal-tag">Pessoal</span>
-          </div>
-          <span class="priority medium">Média</span>
-        </article>
-
-        <article class="task-card">
-          <div class="task-check checked">✓</div>
-          <div class="task-info completed">
-            <h3>Revisar anotações</h3>
-            <p>Conferir o conteúdo estudado</p>
-            <span class="tag work-tag">Trabalho</span>
-          </div>
-          <span class="priority low">Baixa</span>
-        </article>
-
+        <div class="empty-state" *ngIf="filteredTasks.length === 0"><span>✓</span><h3>Nenhuma tarefa encontrada</h3><p>Cadastre uma tarefa ou altere os filtros.</p><button class="add-button" (click)="openNewTask()">+ Nova tarefa</button></div>
       </div>
     </section>
-
   </main>
+</div>
+
+<!-- Janela de cadastro e edição. Os campos são ligados às propriedades do formulário. -->
+<div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title" (click)="$event.stopPropagation()">
+    <div class="modal-header"><div><h2 id="form-title">{{ editingId === null ? 'Nova tarefa' : 'Editar tarefa' }}</h2><p>Preencha as informações abaixo.</p></div><button class="close-button" (click)="closeForm()" aria-label="Fechar">×</button></div>
+    <form (ngSubmit)="saveTask()">
+      <label for="title">Título *</label><input id="title" name="title" [(ngModel)]="form.title" maxlength="100" required placeholder="Ex.: Estudar programação">
+      <label for="description">Descrição</label><textarea id="description" name="description" [(ngModel)]="form.description" rows="3" maxlength="500" placeholder="Descreva sua tarefa"></textarea>
+      <label for="dueDate">Data de conclusão *</label><input id="dueDate" name="dueDate" type="date" [(ngModel)]="form.dueDate" required>
+      <div class="form-row"><div><label for="priority">Prioridade</label><select id="priority" name="priority" [(ngModel)]="form.priority"><option>Baixa</option><option>Média</option><option>Alta</option></select></div><div><label for="category">Categoria</label><select id="category" name="category" [(ngModel)]="form.category"><option>Estudos</option><option>Trabalho</option><option>Pessoal</option></select></div></div>
+      <p class="notice error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <div class="modal-actions"><button type="button" class="cancel-button" (click)="closeForm()">Cancelar</button><button type="submit" class="add-button">{{ editingId === null ? 'Salvar tarefa' : 'Salvar alterações' }}</button></div>
+    </form>
+  </section>
 </div>
