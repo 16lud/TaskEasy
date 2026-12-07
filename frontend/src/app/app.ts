@@ -4,7 +4,6 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { timeout } from 'rxjs';
 
 // Define o formato de cada tarefa usada pelo frontend.
 interface Task {
@@ -134,7 +133,7 @@ export class App implements OnInit {
   }
 
   // Valida os campos e envia a tarefa para ser criada ou atualizada no banco.
-  saveTask(): void {
+  async saveTask(): Promise<void> {
     if (this.saving) return;
 
     if (!this.form.title.trim() || !this.form.dueDate) {
@@ -146,27 +145,37 @@ export class App implements OnInit {
     this.errorMessage = '';
     const wasEditing = this.editingId !== null;
     const editingId = this.editingId;
-    const request = editingId === null
-      ? this.http.post<Task>('/api/tasks', this.form).pipe(timeout(5000))
-      : this.http.put<Task>(`/api/tasks/${editingId}`, this.form).pipe(timeout(5000));
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
 
-    request.subscribe({
-      next: () => {
-        this.saving = false;
-        this.showForm = false;
-        this.editingId = null;
-        this.successMessage = wasEditing ? 'Tarefa atualizada com sucesso!' : 'Tarefa cadastrada com sucesso!';
-        this.loadTasks();
-      },
-      error: (error) => {
-        this.saving = false;
-        if (error.name === 'TimeoutError') {
-          this.errorMessage = 'A conexão demorou demais. Confira se o backend está iniciado e tente novamente.';
-        } else {
-          this.errorMessage = error.error?.message || 'Não foi possível salvar a tarefa.';
-        }
+    try {
+      const response = await fetch(editingId === null ? '/api/tasks' : `/api/tasks/${editingId}`, {
+        method: editingId === null ? 'POST' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.form),
+        signal: controller.signal
+      });
+
+      const responseBody = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(responseBody?.message || 'Não foi possível salvar a tarefa.');
       }
-    });
+
+      this.saving = false;
+      this.showForm = false;
+      this.editingId = null;
+      this.successMessage = wasEditing ? 'Tarefa atualizada com sucesso!' : 'Tarefa cadastrada com sucesso!';
+      this.loadTasks();
+    } catch (error) {
+      this.saving = false;
+      this.errorMessage = error instanceof Error && error.name === 'AbortError'
+        ? 'A conexão demorou demais. Confira se o backend está iniciado e tente novamente.'
+        : error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar a tarefa.';
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   }
 
   // Pede confirmação antes de excluir uma tarefa permanentemente.
