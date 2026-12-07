@@ -1,6 +1,6 @@
 // Importa os recursos necessários do Angular para criar o componente,
 // fazer requisições HTTP e controlar atualizações da tela.
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -48,7 +48,7 @@ export class App implements OnInit {
   // Valores iniciais do formulário de tarefa.
   form: TaskForm = this.emptyForm();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private changeDetector: ChangeDetectorRef) {}
 
   // Ao abrir a aplicação, busca as tarefas salvas e a frase motivacional.
   ngOnInit(): void {
@@ -175,6 +175,7 @@ export class App implements OnInit {
           : 'Não foi possível salvar a tarefa.';
     } finally {
       window.clearTimeout(timeoutId);
+      this.changeDetector.detectChanges();
     }
   }
 
