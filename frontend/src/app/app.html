@@ -79,7 +79,7 @@
       <label for="dueDate">Data de conclusão *</label><input id="dueDate" name="dueDate" type="date" [(ngModel)]="form.dueDate" required>
       <div class="form-row"><div><label for="priority">Prioridade</label><select id="priority" name="priority" [(ngModel)]="form.priority"><option>Baixa</option><option>Média</option><option>Alta</option></select></div><div><label for="category">Categoria</label><select id="category" name="category" [(ngModel)]="form.category"><option>Estudos</option><option>Trabalho</option><option>Pessoal</option></select></div></div>
       <p class="notice error" *ngIf="errorMessage">{{ errorMessage }}</p>
-      <div class="modal-actions"><button type="button" class="cancel-button" (click)="closeForm()">Cancelar</button><button type="submit" class="add-button">{{ editingId === null ? 'Salvar tarefa' : 'Salvar alterações' }}</button></div>
+      <div class="modal-actions"><button type="button" class="cancel-button" (click)="closeForm()">Cancelar</button><button type="submit" class="add-button" [disabled]="saving">{{ saving ? 'Salvando...' : (editingId === null ? 'Salvar tarefa' : 'Salvar alterações') }}</button></div>
     </form>
   </section>
 </div>

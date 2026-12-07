@@ -194,6 +194,7 @@ export class App implements OnInit {
 
   // Fecha o formulário sem salvar alterações.
   closeForm(): void {
+    if (this.saving) return;
     this.showForm = false;
     this.errorMessage = '';
   }
