@@ -160,7 +160,11 @@ export class App implements OnInit {
       },
       error: (error) => {
         this.saving = false;
-        this.errorMessage = error.error?.message || 'Não foi possível salvar a tarefa.';
+        if (error.name === 'TimeoutError') {
+          this.errorMessage = 'A conexão demorou demais. Confira se o backend está iniciado e tente novamente.';
+        } else {
+          this.errorMessage = error.error?.message || 'Não foi possível salvar a tarefa.';
+        }
       }
     });
   }
