@@ -68,18 +68,23 @@ export class App implements OnInit {
   }
 
   // Solicita ao backend a lista atualizada de tarefas.
-  loadTasks(): void {
+  async loadTasks(): Promise<void> {
     this.loading = true;
-    this.http.get<Task[]>('/api/tasks').subscribe({
-      next: (tasks) => {
-        this.tasks = tasks;
-        this.loading = false;
-      },
-      error: () => {
-        this.errorMessage = 'Não foi possível carregar as tarefas. Confira se o backend está iniciado.';
-        this.loading = false;
-      }
-    });
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const response = await fetch('/api/tasks', { signal: controller.signal });
+      if (!response.ok) throw new Error('Não foi possível carregar as tarefas.');
+      this.tasks = await response.json() as Task[];
+      this.errorMessage = '';
+    } catch {
+      this.errorMessage = 'Não foi possível carregar as tarefas. Confira se o backend está iniciado.';
+    } finally {
+      window.clearTimeout(timeoutId);
+      this.loading = false;
+      this.changeDetector.detectChanges();
+    }
   }
 
   // Busca uma frase na API externa. O backend oferece uma frase alternativa se a internet falhar.
