@@ -156,8 +156,8 @@ export class App implements OnInit {
         signal: controller.signal
       });
 
-      const responseBody = await response.json().catch(() => null);
       if (!response.ok) {
+        const responseBody = await response.json().catch(() => null);
         throw new Error(responseBody?.message || 'Não foi possível salvar a tarefa.');
       }
 
