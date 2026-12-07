@@ -23,7 +23,9 @@ function validateTask(body) {
   const categories = ['Estudos', 'Trabalho', 'Pessoal'];
 
   if (!body.title || !String(body.title).trim()) return 'Informe o título da tarefa.';
-  if (!body.dueDate) return 'Informe a data de conclusão.';
+  if (String(body.title).trim().length > 100) return 'O título deve ter no máximo 100 caracteres.';
+  if (!body.dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(body.dueDate))) return 'Informe uma data de conclusão válida.';
+  if (body.description !== undefined && String(body.description).length > 500) return 'A descrição deve ter no máximo 500 caracteres.';
   if (!priorities.includes(body.priority)) return 'Selecione uma prioridade válida.';
   if (!categories.includes(body.category)) return 'Selecione uma categoria válida.';
   return null;
@@ -76,6 +78,8 @@ app.put('/api/tasks/:id', (request, response) => {
 // Alterna a tarefa entre pendente e concluída.
 app.patch('/api/tasks/:id/toggle', (request, response) => {
   const id = Number(request.params.id);
+  if (!Number.isInteger(id) || id <= 0) return response.status(400).json({ message: 'Identificador inválido.' });
+
   const task = database.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
   if (!task) return response.status(404).json({ message: 'Tarefa não encontrada.' });
 
@@ -86,7 +90,10 @@ app.patch('/api/tasks/:id/toggle', (request, response) => {
 
 // Exclui definitivamente uma tarefa pelo identificador.
 app.delete('/api/tasks/:id', (request, response) => {
-  const result = database.prepare('DELETE FROM tasks WHERE id = ?').run(Number(request.params.id));
+  const id = Number(request.params.id);
+  if (!Number.isInteger(id) || id <= 0) return response.status(400).json({ message: 'Identificador inválido.' });
+
+  const result = database.prepare('DELETE FROM tasks WHERE id = ?').run(id);
   if (Number(result.changes) === 0) return response.status(404).json({ message: 'Tarefa não encontrada.' });
   response.status(204).send();
 });
