@@ -4,6 +4,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { timeout } from 'rxjs';
 
 // Define o formato de cada tarefa usada pelo frontend.
 interface Task {
@@ -146,8 +147,8 @@ export class App implements OnInit {
     const wasEditing = this.editingId !== null;
     const editingId = this.editingId;
     const request = editingId === null
-      ? this.http.post<Task>('/api/tasks', this.form)
-      : this.http.put<Task>(`/api/tasks/${editingId}`, this.form);
+      ? this.http.post<Task>('/api/tasks', this.form).pipe(timeout(5000))
+      : this.http.put<Task>(`/api/tasks/${editingId}`, this.form).pipe(timeout(5000));
 
     request.subscribe({
       next: () => {
