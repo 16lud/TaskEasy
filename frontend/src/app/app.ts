@@ -40,6 +40,7 @@ export class App implements OnInit {
   showForm = false;
   editingId: number | null = null;
   loading = false;
+  saving = false;
   errorMessage = '';
   successMessage = '';
   motivation = 'Pequenos passos também levam a grandes conquistas.';
@@ -133,24 +134,33 @@ export class App implements OnInit {
 
   // Valida os campos e envia a tarefa para ser criada ou atualizada no banco.
   saveTask(): void {
+    if (this.saving) return;
+
     if (!this.form.title.trim() || !this.form.dueDate) {
       this.errorMessage = 'Preencha o título e a data da tarefa.';
       return;
     }
 
+    this.saving = true;
     this.errorMessage = '';
-    const request = this.editingId === null
+    const wasEditing = this.editingId !== null;
+    const editingId = this.editingId;
+    const request = editingId === null
       ? this.http.post<Task>('/api/tasks', this.form)
-      : this.http.put<Task>(`/api/tasks/${this.editingId}`, this.form);
+      : this.http.put<Task>(`/api/tasks/${editingId}`, this.form);
 
     request.subscribe({
       next: () => {
+        this.saving = false;
         this.showForm = false;
-        this.successMessage = this.editingId === null ? 'Tarefa cadastrada com sucesso!' : 'Tarefa atualizada com sucesso!';
         this.editingId = null;
+        this.successMessage = wasEditing ? 'Tarefa atualizada com sucesso!' : 'Tarefa cadastrada com sucesso!';
         this.loadTasks();
       },
-      error: (error) => this.errorMessage = error.error?.message || 'Não foi possível salvar a tarefa.'
+      error: (error) => {
+        this.saving = false;
+        this.errorMessage = error.error?.message || 'Não foi possível salvar a tarefa.';
+      }
     });
   }
 
